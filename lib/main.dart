@@ -112,7 +112,12 @@ class _TodoPageState extends State<TodoPage> {
 
   Future<void> _saveTask() async {
     final title = _controller.text.trim();
-    if (title.isEmpty || _isSaving) return;
+    if (_isSaving) return;
+    if (title.isEmpty) {
+      _focusNode.requestFocus();
+      _showMessage('Enter a task before adding it.');
+      return;
+    }
 
     final wasEditing = _editingId != null;
     setState(() => _isSaving = true);
@@ -132,7 +137,7 @@ class _TodoPageState extends State<TodoPage> {
       _showMessage(wasEditing ? 'Task updated' : 'Task added');
     } catch (error) {
       debugPrint('Task save failed: $error');
-      _showMessage('Could not save task. Check your Firebase connection.');
+      _showMessage('Could not save task.');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -155,7 +160,7 @@ class _TodoPageState extends State<TodoPage> {
       _showMessage('Task deleted');
     } catch (error) {
       debugPrint('Task delete failed: $error');
-      _showMessage('Could not delete task. Check your Firebase connection.');
+      _showMessage('Could not delete task.');
     }
   }
 
@@ -232,6 +237,20 @@ class _TodoPageState extends State<TodoPage> {
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
           child: Column(
             children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    'To Do List',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF333B40),
+                    ),
+                  ),
+                ),
+              ),
               Row(
                 children: [
                   Expanded(
@@ -297,7 +316,7 @@ class _TodoPageState extends State<TodoPage> {
                     if (snapshot.hasError) {
                       return Center(
                         child: Text(
-                          'Could not load tasks. Check your Firebase connection.',
+                          'Could not load tasks.',
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: Color(0xFFB3261E)),
                         ),
