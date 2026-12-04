@@ -218,18 +218,6 @@ class _TodoPageState extends State<TodoPage> {
           'Labexam2_Masaway',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
         ),
-        actions: [
-          PopupMenuButton<String>(
-            tooltip: 'More options',
-            icon: const Icon(Icons.more_horiz, color: Colors.blueGrey),
-            onSelected: (value) {
-              if (value == 'clear') _clearEditor();
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'clear', child: Text('Clear input')),
-            ],
-          ),
-        ],
       ),
       body: SafeArea(
         top: false,
@@ -237,10 +225,10 @@ class _TodoPageState extends State<TodoPage> {
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
           child: Column(
             children: [
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: 12),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: const Align(
+                  alignment: Alignment.centerLeft,
                   child: Text(
                     'To Do List',
                     style: TextStyle(
