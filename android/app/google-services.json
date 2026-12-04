@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "471646352024",
+    "firebase_url": "https://labexam2-ca131-default-rtdb.firebaseio.com",
+    "project_id": "labexam2-ca131",
+    "storage_bucket": "labexam2-ca131.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:471646352024:android:c7baf15f07a2e8ebb9d6ed",
+        "android_client_info": {
+          "package_name": "com.example.labexam2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBlulp9aZ1W93Kq7Nq74kBtBXVM2TYw1DU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
