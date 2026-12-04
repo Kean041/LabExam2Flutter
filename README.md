@@ -1,16 +1,20 @@
 # Labexam2 To-Do List
 
-A single-page Flutter to-do list backed by Cloud Firestore. Tasks are stored in
-the `tasks` collection and can be created, read in real time, edited, and
-deleted.
+A Flutter to-do list backed by Cloud Firestore. Tasks are created, read in real
+time, edited, and deleted in the `tasks` collection. Anonymous Firebase
+Authentication scopes each user's tasks to their UID.
 
 ## Firebase setup
 
-1. Create a Firebase project and enable Cloud Firestore.
-2. Install the FlutterFire CLI and run `flutterfire configure` from this
-   project directory. Register the Android/iOS apps you intend to run.
-3. Run `flutter pub get`, then launch the app.
+1. In Firebase Console, enable **Authentication → Sign-in method → Anonymous**.
+2. Create a Cloud Firestore database.
+3. From this project directory, sign in to Firebase CLI and deploy the rules:
+   ```powershell
+   firebase login
+   firebase deploy --only firestore --project labexam2-ca131
+   ```
+4. Run `flutter pub get` and launch the app.
 
-Firebase platform configuration is not included in this repository. Until it
-is configured, the app displays a setup message instead of attempting CRUD
-operations.
+The rules in `firestore.rules` restrict each user to their own tasks. Tasks
+created before owner-scoped access was added do not include an `ownerId` and
+will not appear in the app.

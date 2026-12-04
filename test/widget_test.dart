@@ -10,13 +10,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:labexam2/main.dart';
 
 void main() {
-  testWidgets('shows Firebase setup guidance when Firebase is not configured', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const MyApp(firebaseInitialized: false));
+  testWidgets(
+    'shows setup guidance when anonymous authentication is unavailable',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(const MyApp());
 
-    expect(find.text('Connect your Firebase project'), findsOneWidget);
-    expect(find.textContaining('flutterfire configure'), findsOneWidget);
-    expect(find.textContaining('Exception'), findsNothing);
-  });
+      expect(find.text('Connect your Firebase project'), findsOneWidget);
+      expect(find.textContaining('Anonymous sign-in'), findsOneWidget);
+      expect(find.textContaining('Exception'), findsNothing);
+    },
+  );
 }

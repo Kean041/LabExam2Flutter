@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
@@ -7,28 +8,30 @@ import 'firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  var firebaseInitialized = true;
+  String? userId;
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    final credential = await FirebaseAuth.instance.signInAnonymously();
+    userId = credential.user?.uid;
   } catch (error, stackTrace) {
-    firebaseInitialized = false;
-    debugPrint('Firebase initialization failed: $error');
+    debugPrint('Firebase startup failed: $error');
     debugPrintStack(stackTrace: stackTrace);
   }
 
-  runApp(MyApp(firebaseInitialized: firebaseInitialized));
+  runApp(MyApp(userId: userId));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, this.firebaseInitialized = true});
+  const MyApp({super.key, this.userId});
 
-  final bool firebaseInitialized;
+  final String? userId;
 
   @override
   Widget build(BuildContext context) {
     const teal = Color(0xFF176B82);
+    final currentUserId = userId;
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -43,7 +46,9 @@ class MyApp extends StatelessWidget {
           scrolledUnderElevation: 0,
         ),
       ),
-      home: firebaseInitialized ? const TodoPage() : const FirebaseSetupPage(),
+      home: currentUserId == null
+          ? const FirebaseSetupPage()
+          : TodoPage(userId: currentUserId),
     );
   }
 }
@@ -74,8 +79,8 @@ class FirebaseSetupPage extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Run `flutterfire configure` for this app and enable Cloud Firestore. '
-                'Then launch the app again.',
+                'Enable Anonymous sign-in in Firebase Authentication and deploy '
+                'the Firestore rules for this app.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.blueGrey, height: 1.5),
               ),
@@ -88,7 +93,9 @@ class FirebaseSetupPage extends StatelessWidget {
 }
 
 class TodoPage extends StatefulWidget {
-  const TodoPage({super.key});
+  const TodoPage({super.key, required this.userId});
+
+  final String userId;
 
   @override
   State<TodoPage> createState() => _TodoPageState();
@@ -114,6 +121,7 @@ class _TodoPageState extends State<TodoPage> {
         await _tasks.add({
           'title': title,
           'createdAt': FieldValue.serverTimestamp(),
+          'ownerId': widget.userId,
         });
       } else {
         await _tasks.doc(_editingId).update({'title': title});
@@ -282,6 +290,7 @@ class _TodoPageState extends State<TodoPage> {
               Expanded(
                 child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                   stream: _tasks
+                      .where('ownerId', isEqualTo: widget.userId)
                       .orderBy('createdAt', descending: true)
                       .snapshots(),
                   builder: (context, snapshot) {
