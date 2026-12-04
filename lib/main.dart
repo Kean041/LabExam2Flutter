@@ -10,9 +10,11 @@ Future<void> main() async {
 
   String? userId;
   try {
+    // Load platform-specific Firebase configuration from firebase_options.dart.
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    // A temporary anonymous account identifies each app user and its UID.
     final credential = await FirebaseAuth.instance.signInAnonymously();
     userId = credential.user?.uid;
   } catch (error, stackTrace) {
@@ -123,12 +125,14 @@ class _TodoPageState extends State<TodoPage> {
     setState(() => _isSaving = true);
     try {
       if (_editingId == null) {
+        // CREATE: add a task and let Firestore generate a document ID.
         await _tasks.add({
           'title': title,
           'createdAt': FieldValue.serverTimestamp(),
           'ownerId': widget.userId,
         });
       } else {
+        // UPDATE: change only the title while preserving the document ID.
         await _tasks.doc(_editingId).update({'title': title});
       }
 
@@ -144,6 +148,7 @@ class _TodoPageState extends State<TodoPage> {
   }
 
   void _editTask(String id, String title) {
+    // Load the selected task into the editor and switch it to update mode.
     setState(() {
       _editingId = id;
       _controller.text = title;
@@ -154,6 +159,7 @@ class _TodoPageState extends State<TodoPage> {
 
   Future<void> _deleteTask(String id) async {
     try {
+      // DELETE: remove the selected document from the tasks collection.
       await _tasks.doc(id).delete();
       if (!mounted) return;
       if (_editingId == id) _clearEditor();
@@ -296,6 +302,7 @@ class _TodoPageState extends State<TodoPage> {
               const SizedBox(height: 20),
               Expanded(
                 child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                  // READ: listen for real-time changes owned by this anonymous UID.
                   stream: _tasks
                       .where('ownerId', isEqualTo: widget.userId)
                       .orderBy('createdAt', descending: true)
